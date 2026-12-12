@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Replay Inspector</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='9' width='14' height='14' rx='2' fill='%23e0303a'/%3E%3Crect x='15' y='9' width='14' height='14' rx='2' fill='%23288ed2' opacity='.9'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/" } }
+  </script>
+</head>
+<body data-view="library">
+
+  <!-- ============================================================ library -->
+  <section id="library" class="view">
+    <header class="lib-head">
+      <div class="brand"><span class="logo"><i class="a"></i><i class="b"></i></span> Replay Inspector</div>
+      <div class="lib-actions">
+        <span id="library-count" class="muted"></span>
+        <label class="btn">Open .bsri file…<input id="file-input" type="file" accept=".bsri" hidden></label>
+      </div>
+    </header>
+    <div id="library-list" class="lib-list"></div>
+    <footer class="lib-foot muted" id="library-folders"></footer>
+  </section>
+
+  <!-- ============================================================ player -->
+  <section id="player" class="view" hidden>
+    <div class="stage">
+      <div id="viewport" class="viewport"></div>
+
+      <div class="hud hud-left">
+        <button id="btn-library" class="btn ghost" title="Back to replays (Esc)">← Replays</button>
+        <div class="hud-score"><span id="hud-score">0</span><small><span id="hud-combo">0</span>× combo</small></div>
+        <div class="energy" title="Energy"><div id="hud-energy"></div></div>
+      </div>
+
+      <div class="hud hud-right" title="Tracking state right now (from runtime flags and pose analysis)">
+        <div class="trk" id="trk-L"><span>Left</span><b>OK</b></div>
+        <div class="trk" id="trk-R"><span>Right</span><b>OK</b></div>
+        <div class="trk" id="trk-H"><span>Head</span><b>OK</b></div>
+        <div class="trk" id="trk-fps"><span>Frame</span><b>—</b></div>
+      </div>
+
+      <div class="hud hud-bottom">
+        <div id="camera-bar" class="seg-buttons" title="Camera (keys 1–5)">
+          <button data-cam="behind">Behind</button>
+          <button data-cam="pov">Headset</button>
+          <button data-cam="side">Side</button>
+          <button data-cam="top">Top</button>
+          <button data-cam="free">Free</button>
+        </div>
+        <div class="toggles">
+          <label title="Hand/head position path, recolored where tracking failed (T)"><input type="checkbox" id="opt-paths"> Tracking paths</label>
+          <label><input type="checkbox" id="opt-trails"> Saber trails</label>
+          <label title="Outline notes you missed / bad-cut in advance"><input type="checkbox" id="opt-outcomes"> Outcome outlines</label>
+          <label><input type="checkbox" id="opt-walls"> Walls</label>
+        </div>
+      </div>
+
+      <div id="loading" class="loading" hidden>Loading…</div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="song">
+        <div id="song-cover" class="cover"></div>
+        <div class="song-text">
+          <div id="song-title" class="song-title"></div>
+          <div id="song-sub" class="muted"></div>
+          <div id="song-meta" class="song-meta"></div>
+        </div>
+      </div>
+      <nav class="tabs">
+        <button class="on" data-tab="tab-issues">Issues <b id="tab-issues-count"></b></button>
+        <button data-tab="tab-tracking">Tracking <b id="tab-tracking-count"></b></button>
+        <button data-tab="tab-info">Info</button>
+      </nav>
+      <div id="tab-issues" class="tab-body">
+        <div id="issue-filters" class="chips"></div>
+        <div id="issue-list" class="issue-list"></div>
+      </div>
+      <div id="tab-tracking" class="tab-body" hidden></div>
+      <div id="tab-info" class="tab-body" hidden></div>
+    </aside>
+
+    <div class="transport">
+      <div class="controls">
+        <button id="btn-prev-issue" class="btn" title="Previous issue (P)">⏮ Issue</button>
+        <button id="btn-step-back" class="btn icon" title="Previous frame (,)">‹</button>
+        <button id="btn-back" class="btn icon" title="Back 1 s (←, Shift = 5 s)">−1s</button>
+        <button id="btn-play" class="btn play" title="Play (Space)">▶</button>
+        <button id="btn-fwd" class="btn icon" title="Forward 1 s (→)">+1s</button>
+        <button id="btn-step-fwd" class="btn icon" title="Next frame (.)">›</button>
+        <button id="btn-next-issue" class="btn" title="Next issue (N)">Issue ⏭</button>
+        <div class="clock"><span id="current-time">0:00.00</span> / <span id="duration">0:00</span> <em id="rate-note"></em></div>
+        <div id="speed" class="seg-buttons" title="Playback speed (+/−)"></div>
+        <label class="opt" title="Jump-to-issue plays the moment at 0.3× and stops after the note"><input type="checkbox" id="opt-slowmo"> Slow-mo review</label>
+        <label class="opt" title="Song audio (M)"><input type="checkbox" id="opt-audio"> Audio <em id="audio-state" class="muted"></em></label>
+        <button class="btn ghost help-btn" onclick="document.getElementById('help').showModal()" title="Keyboard shortcuts (?)">?</button>
+      </div>
+      <canvas id="timeline" class="timeline"></canvas>
+    </div>
+  </section>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="drop-overlay" class="drop-overlay" hidden><div>Drop a .bsri replay to open it</div></div>
+
+  <dialog id="help" class="help">
+    <h3>Keyboard</h3>
+    <table class="kv">
+      <tr><th>Space</th><td>Play / pause</td></tr>
+      <tr><th>N / P</th><td>Next / previous issue (plays the moment in slow-mo)</td></tr>
+      <tr><th>R</th><td>Replay the selected issue again</td></tr>
+      <tr><th>← / →</th><td>Seek 1 s (Shift: 5 s)</td></tr>
+      <tr><th>, / .</th><td>Step one recorded frame</td></tr>
+      <tr><th>+ / −</th><td>Playback speed</td></tr>
+      <tr><th>1 – 5</th><td>Camera: behind, headset, side, top, free</td></tr>
+      <tr><th>T</th><td>Toggle tracking paths</td></tr>
+      <tr><th>M</th><td>Toggle audio</td></tr>
+      <tr><th>Esc</th><td>Back to the replay list</td></tr>
+    </table>
+    <h3>Timeline</h3>
+    <p>Click or drag to seek · wheel to zoom · double-click to reset zoom · click a marker to jump to that issue.</p>
+    <p class="legend">
+      <span style="--c:#d946ef">Tracking</span><span style="--c:#fde047">Lag</span><span style="--c:#fb923c">Player</span><span style="--c:#94a3b8">Unclear</span>
+      &nbsp;·&nbsp; ✕ miss &nbsp;◆ bad cut &nbsp;● bomb &nbsp;■ wall
+    </p>
+    <p class="legend">
+      <span style="--c:#d946ef">Lost</span><span style="--c:#a855f7">Frozen</span><span style="--c:#f43f5e">Jump</span><span style="--c:#f0abfc">Rotation snap</span><span style="--c:#fde047">Frame hitch</span>
+    </p>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

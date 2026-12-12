@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the mod's real writer code (JsonWriter, FloatBuffer, ReplayFile) outside the game. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">$(USERPROFILE)\BSManager\BSInstances\1.40.8</BeatSaberDir>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="ReplayInspector" HintPath="..\..\src\ReplayInspector\bin\Release\ReplayInspector.dll" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.CoreModule.dll" />
+    <Reference Include="UnityEngine.SharedInternalsModule" HintPath="$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.SharedInternalsModule.dll" />
+  </ItemGroup>
+</Project>

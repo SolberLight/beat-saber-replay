@@ -1,0 +1,14 @@
+# build output
+bin/
+obj/
+*.user
+.vs/
+
+# local test runs and replays
+test-output/
+*.bsri
+
+# release packaging and video work files
+dist/
+brag-output/
+node_modules/

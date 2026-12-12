@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>ReplayInspector</AssemblyName>
+    <RootNamespace>ReplayInspector</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>portable</DebugType>
+    <!-- The modded Beat Saber 1.40.8 instance. Override with -p:BeatSaberDir=... -->
+    <BeatSaberDir Condition="'$(BeatSaberDir)' == ''">$(USERPROFILE)\BSManager\BSInstances\1.40.8</BeatSaberDir>
+    <ManagedDir>$(BeatSaberDir)\Beat Saber_Data\Managed</ManagedDir>
+    <PluginsDir>$(BeatSaberDir)\Plugins</PluginsDir>
+    <NoWarn>$(NoWarn);MSB3277;CS0649;CS0414</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="manifest.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Game assemblies -->
+    <Reference Include="Main" HintPath="$(ManagedDir)\Main.dll" Private="false" />
+    <Reference Include="GameplayCore" HintPath="$(ManagedDir)\GameplayCore.dll" Private="false" />
+    <Reference Include="BeatmapCore" HintPath="$(ManagedDir)\BeatmapCore.dll" Private="false" />
+    <Reference Include="DataModels" HintPath="$(ManagedDir)\DataModels.dll" Private="false" />
+    <Reference Include="Colors" HintPath="$(ManagedDir)\Colors.dll" Private="false" />
+    <Reference Include="HMLib" HintPath="$(ManagedDir)\HMLib.dll" Private="false" />
+    <Reference Include="BGLib.UnityExtension" HintPath="$(ManagedDir)\BGLib.UnityExtension.dll" Private="false" />
+    <Reference Include="Zenject" HintPath="$(ManagedDir)\Zenject.dll" Private="false" />
+    <Reference Include="Zenject-usage" HintPath="$(ManagedDir)\Zenject-usage.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedDir)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.XRModule" HintPath="$(ManagedDir)\UnityEngine.XRModule.dll" Private="false" />
+    <Reference Include="UnityEngine.VRModule" HintPath="$(ManagedDir)\UnityEngine.VRModule.dll" Private="false" />
+    <Reference Include="Unity.InputSystem" HintPath="$(ManagedDir)\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="netstandard" HintPath="$(ManagedDir)\netstandard.dll" Private="false" />
+    <!-- Mod loader + libraries -->
+    <Reference Include="IPA.Loader" HintPath="$(ManagedDir)\IPA.Loader.dll" Private="false" />
+    <Reference Include="Hive.Versioning" HintPath="$(BeatSaberDir)\Libs\Hive.Versioning.dll" Private="false" />
+    <Reference Include="SiraUtil" HintPath="$(PluginsDir)\SiraUtil.dll" Private="false" />
+    <Reference Include="SongCore" HintPath="$(PluginsDir)\SongCore.dll" Private="false" />
+  </ItemGroup>
+
+</Project>

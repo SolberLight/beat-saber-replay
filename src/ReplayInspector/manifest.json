@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/bsmg/BSIPA-MetadataFileSchema/master/Schema.json",
+  "id": "ReplayInspector",
+  "name": "Replay Inspector",
+  "author": "SolberLight",
+  "version": "1.0.0",
+  "description": "Records every play (notes, walls, head + saber tracking, tracking state, frame times, cut details) so it can be inspected in the Replay Inspector viewer.",
+  "gameVersion": "1.40.8",
+  "dependsOn": {
+    "BSIPA": "^4.3.0",
+    "SiraUtil": "^3.1.0"
+  },
+  "loadAfter": [ "SongCore" ]
+}
